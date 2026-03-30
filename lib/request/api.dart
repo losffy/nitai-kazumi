@@ -2,6 +2,9 @@ class Api {
   /// 当前版本
   static const String version = '2.0.6';
 
+  /// 原项目基线版本
+  static const String originalVersion = '2.0.6';
+
   /// 规则API级别
   static const int apiLevel = 6;
 

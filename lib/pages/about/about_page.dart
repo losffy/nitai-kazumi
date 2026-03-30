@@ -149,7 +149,17 @@ class _AboutPageState extends State<AboutPage> {
                     style: TextStyle(fontFamily: fontFamily),
                   ),
                   description: Text(
-                    '本软件修改自 Predidit/Kazumi，并保留原项目署名',
+                    '本软件修改自 Predidit/Kazumi v${Api.originalVersion}，并保留原项目署名',
+                    style: TextStyle(fontFamily: fontFamily),
+                  ),
+                ),
+                SettingsTile(
+                  title: Text(
+                    '原项目基线版本',
+                    style: TextStyle(fontFamily: fontFamily),
+                  ),
+                  description: Text(
+                    '当前定制基于 Kazumi v${Api.originalVersion}',
                     style: TextStyle(fontFamily: fontFamily),
                   ),
                 ),

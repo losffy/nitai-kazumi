@@ -71,6 +71,8 @@
 - It has now been renamed to the final public repository path:
   - `https://github.com/losffy/nitai-kazumi`
 - Project-facing links were updated again so README, about page, and release API all point to the final repository slug.
+- Original project attribution is now version-specific:
+  - `Predidit/Kazumi v2.0.6`
 
 ### App settings consistency + custom background
 

@@ -1,10 +1,11 @@
 # 拟态kazumi
 
-基于 [Predidit/Kazumi](https://github.com/Predidit/Kazumi) 修改的桌面优先真便携番剧播放器，采用 GNU GPL v3 协议。
+基于 [Predidit/Kazumi v2.0.6](https://github.com/Predidit/Kazumi) 修改的桌面优先真便携番剧播放器，采用 GNU GPL v3 协议。
 
 ## 项目说明
 
 - 原项目地址：[https://github.com/Predidit/Kazumi](https://github.com/Predidit/Kazumi)
+- 原项目基线版本：`Kazumi v2.0.6`
 - 本项目地址：[https://github.com/losffy/nitai-kazumi](https://github.com/losffy/nitai-kazumi)
 - 本项目下载地址：[https://github.com/losffy/nitai-kazumi/releases](https://github.com/losffy/nitai-kazumi/releases)
 
