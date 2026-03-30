@@ -74,6 +74,15 @@
 - Original project attribution is now version-specific:
   - `Predidit/Kazumi v2.0.6`
 
+### README wording cleanup
+
+- Removed the public README wording that mentioned `一键诊断` in the “弱打扰方向” summary.
+- The public-facing description now only states:
+  - 软件更新检测
+  - 更新提示
+  - 免责声明弹窗
+  have been removed.
+
 ### App settings consistency + custom background
 
 - Unified `启动界面设置` and `关闭按钮行为` into the same selection-dialog pattern.
