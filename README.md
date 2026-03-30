@@ -5,8 +5,8 @@
 ## 项目说明
 
 - 原项目地址：[https://github.com/Predidit/Kazumi](https://github.com/Predidit/Kazumi)
-- 本项目地址：[https://github.com/losffy/-kazumi](https://github.com/losffy/-kazumi)
-- 本项目下载地址：[https://github.com/losffy/-kazumi/releases](https://github.com/losffy/-kazumi/releases)
+- 本项目地址：[https://github.com/losffy/nitai-kazumi](https://github.com/losffy/nitai-kazumi)
+- 本项目下载地址：[https://github.com/losffy/nitai-kazumi/releases](https://github.com/losffy/nitai-kazumi/releases)
 
 本项目不是原项目的匿名改包版本，而是在明确保留原项目署名和来源的前提下，围绕桌面端使用体验、真便携分发和界面风格做的定制版本。
 
@@ -25,7 +25,7 @@
 
 ## Windows 真便携版安装与使用
 
-1. 到 [Releases](https://github.com/losffy/-kazumi/releases) 下载最新的 Windows 便携压缩包。
+1. 到 [Releases](https://github.com/losffy/nitai-kazumi/releases) 下载最新的 Windows 便携压缩包。
 2. 解压后保留整个目录，不要只单独取出 `kazumi.exe`。
 3. 首次启动后，程序会在同目录生成 `portable_data`。
 4. 如需迁移配置或查看数据目录，可在软件内进入 `我的 -> 播放器设置 -> 便携与数据管理`。

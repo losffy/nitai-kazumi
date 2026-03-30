@@ -65,6 +65,13 @@
   - `403 Resource not accessible by personal access token`
 - This means the token can authenticate but cannot create repositories for the account.
 
+### Repository rename and final publish path
+
+- The repository was first created with the unexpected GitHub slug `losffy/-kazumi` when using the Chinese name.
+- It has now been renamed to the final public repository path:
+  - `https://github.com/losffy/nitai-kazumi`
+- Project-facing links were updated again so README, about page, and release API all point to the final repository slug.
+
 ### App settings consistency + custom background
 
 - Unified `启动界面设置` and `关闭按钮行为` into the same selection-dialog pattern.

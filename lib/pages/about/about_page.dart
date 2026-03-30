@@ -210,7 +210,7 @@ class _AboutPageState extends State<AboutPage> {
                     style: TextStyle(fontFamily: fontFamily),
                   ),
                   description: Text(
-                    'losffy/拟态kazumi',
+                    'losffy/nitai-kazumi',
                     style: TextStyle(fontFamily: fontFamily),
                   ),
                   value: Text(

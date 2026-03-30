@@ -9,11 +9,11 @@ class Api {
   static const String projectName = '拟态kazumi';
 
   /// 当前项目主页
-  static const String projectUrl = 'https://github.com/losffy/-kazumi';
+  static const String projectUrl = 'https://github.com/losffy/nitai-kazumi';
 
   /// 当前项目发布页
   static const String projectReleaseUrl =
-      'https://github.com/losffy/-kazumi/releases';
+      'https://github.com/losffy/nitai-kazumi/releases';
 
   /// 原项目仓库
   static const String originalSourceUrl = 'https://github.com/Predidit/Kazumi';
@@ -30,7 +30,7 @@ class Api {
 
   /// 当前项目最新发布 API
   static const String latestApp =
-      'https://api.github.com/repos/losffy/-kazumi/releases/latest';
+      'https://api.github.com/repos/losffy/nitai-kazumi/releases/latest';
 
   /// Github镜像
   static const String gitMirror = 'https://ghfast.top/';
