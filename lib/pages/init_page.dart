@@ -1,0 +1,277 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:kazumi/bean/dialog/dialog_helper.dart';
+import 'package:kazumi/pages/my/my_controller.dart';
+import 'package:kazumi/utils/webdav.dart';
+import 'package:kazumi/utils/storage.dart';
+import 'package:kazumi/plugins/plugins_controller.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+import 'package:kazumi/pages/collect/collect_controller.dart';
+import 'package:kazumi/utils/logger.dart';
+import 'package:kazumi/utils/utils.dart';
+import 'package:provider/provider.dart';
+import 'package:kazumi/bean/settings/theme_provider.dart';
+import 'package:kazumi/shaders/shaders_controller.dart';
+import 'package:kazumi/pages/download/download_controller.dart';
+import 'package:kazumi/utils/background_download_service.dart';
+import 'package:kazumi/utils/subscription_reminder_service.dart';
+import 'package:kazumi/utils/windows_shortcut.dart';
+
+class InitPage extends StatefulWidget {
+  const InitPage({super.key});
+
+  @override
+  State<InitPage> createState() => _InitPageState();
+}
+
+class _InitPageState extends State<InitPage> {
+  final PluginsController pluginsController = Modular.get<PluginsController>();
+  final CollectController collectController = Modular.get<CollectController>();
+  final ShadersController shadersController = Modular.get<ShadersController>();
+  final MyController myController = Modular.get<MyController>();
+  final DownloadController downloadController =
+      Modular.get<DownloadController>();
+  final SubscriptionReminderService subscriptionReminderService =
+      Modular.get<SubscriptionReminderService>();
+  Box setting = GStorage.setting;
+  late final ThemeProvider themeProvider;
+
+  @override
+  void initState() {
+    super.initState();
+    themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+    _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    _migrateStorage();
+    _loadShaders();
+    _loadDanmakuShield();
+    _webDavInit();
+    try {
+      await downloadController.init();
+      _setupBackgroundDownloadNavigation();
+    } catch (e) {
+      KazumiLogger().e('InitPage: downloadController.init() failed', error: e);
+    }
+
+    await _checkRunningOnX11();
+    await _pluginInit();
+    await _showShortcutDialog();
+
+    _startDefaultPage();
+    // delay to ensure that the default page is fully loaded
+    await Future.delayed(const Duration(milliseconds: 500));
+    await subscriptionReminderService.runStartupCheck();
+  }
+
+  void _setupBackgroundDownloadNavigation() {
+    final backgroundService = BackgroundDownloadService();
+
+    backgroundService.onNavigateToDownloadRequested = () {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        try {
+          if (Modular.to.path.contains('/download')) return;
+          Modular.to.pushNamed('/settings/download/');
+        } catch (e) {
+          KazumiLogger()
+              .w('InitPage: failed to navigate to download page', error: e);
+        }
+      });
+    };
+
+    backgroundService.onNotificationPermissionRequired = () async {
+      final result = await KazumiDialog.show<bool>(
+        clickMaskDismiss: false,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text('需要通知权限'),
+            content: const Text(
+              '开启通知权限后，可以在后台下载时显示进度，并防止系统终止下载任务。\n\n'
+              '如果拒绝，下载功能仍可使用，但在后台时可能被系统中断。',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => KazumiDialog.dismiss(popWith: false),
+                child: Text(
+                  '稍后再说',
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.outline),
+                ),
+              ),
+              TextButton(
+                onPressed: () => KazumiDialog.dismiss(popWith: true),
+                child: const Text('允许'),
+              ),
+            ],
+          );
+        },
+      );
+      return result ?? false;
+    };
+  }
+
+  void _startDefaultPage() {
+    final defaultStartupPage = setting.get(
+      SettingBoxKey.defaultStartupPage,
+      defaultValue: '/tab/popular/',
+    );
+    // Workaround for dynamic_color. dynamic_color need PlatformChannel to get color, it takes time.
+    // setDynamic here to avoid white screen flash when themeMode is dark.
+    themeProvider.setDynamic(
+        setting.get(SettingBoxKey.useDynamicColor, defaultValue: false));
+    Modular.to.navigate(defaultStartupPage);
+  }
+
+  // migrate collect from old version (favorites)
+  Future<void> _migrateStorage() async {
+    await collectController.migrateCollect();
+  }
+
+  Future<void> _loadShaders() async {
+    await shadersController.copyShadersToExternalDirectory();
+  }
+
+  Future<void> _loadDanmakuShield() async {
+    myController.loadShieldList();
+  }
+
+  Future<void> _webDavInit() async {
+    bool webDavEnable =
+        await setting.get(SettingBoxKey.webDavEnable, defaultValue: false);
+    if (webDavEnable) {
+      var webDav = WebDav();
+      KazumiLogger().i('WebDav: Starting WebDav initialization');
+      try {
+        await webDav.init();
+        try {
+          await webDav.downloadAndPatchHistory();
+          KazumiLogger().i('WebDav: Completed syncing watch history');
+        } catch (e) {
+          KazumiDialog.showToast(message: "同步观看记录失败 ${e.toString()}");
+        }
+      } catch (e) {
+        KazumiDialog.showToast(message: "初始化WebDav失败 ${e.toString()}");
+      }
+    }
+  }
+
+  Future<void> _checkRunningOnX11() async {
+    if (!Platform.isLinux) {
+      return;
+    }
+    bool isRunningOnX11 = await Utils.isRunningOnX11();
+    if (isRunningOnX11) {
+      await KazumiDialog.show(
+        clickMaskDismiss: false,
+        builder: (context) {
+          return PopScope(
+            canPop: false,
+            child: AlertDialog(
+              title: const Text('X11环境检测'),
+              content: const Text(
+                  '检测到您当前运行在X11环境下，Kazumi在X11环境下可能出现性能问题或界面异常，建议切换到Wayland以获得更好的体验。您是否希望在X11下继续使用Kazumi？'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    exit(0);
+                  },
+                  child: Text(
+                    '退出',
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.outline),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    KazumiDialog.dismiss();
+                  },
+                  child: const Text('继续'),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
+  }
+
+  Future<void> _showShortcutDialog() async {
+    if (!Platform.isWindows) return;
+    if (setting.get(SettingBoxKey.shortcutDialogShown, defaultValue: false))
+      return;
+
+    final create = await KazumiDialog.show<bool>(
+      clickMaskDismiss: false,
+      builder: (context) => AlertDialog(
+        title: const Text('创建桌面快捷方式'),
+        content: const Text('是否在桌面创建 Kazumi 的快捷方式？'),
+        actions: [
+          TextButton(
+            onPressed: () => KazumiDialog.dismiss(popWith: false),
+            child: Text('暂不创建',
+                style: TextStyle(color: Theme.of(context).colorScheme.outline)),
+          ),
+          TextButton(
+            onPressed: () => KazumiDialog.dismiss(popWith: true),
+            child: const Text('创建'),
+          ),
+        ],
+      ),
+    );
+
+    await setting.put(SettingBoxKey.shortcutDialogShown, true);
+    if (create ?? false) {
+      final success = await WindowsShortcut.createDesktopShortcut();
+      KazumiDialog.showToast(message: success ? '桌面快捷方式已创建' : '桌面快捷方式创建失败');
+    }
+  }
+
+  Future<void> _pluginInit() async {
+    try {
+      await pluginsController.init();
+      if (pluginsController.pluginList.isEmpty) {
+        try {
+          await pluginsController.copyPluginsToExternalDirectory();
+        } catch (e) {
+          KazumiLogger().e(
+            'InitPage: failed to copy bundled plugins to external directory',
+            error: e,
+          );
+        }
+      }
+      _pluginUpdate();
+    } catch (_) {}
+    if (pluginsController.pluginList.isEmpty) {
+      KazumiDialog.showToast(message: '规则初始化失败，请检查程序目录写入权限');
+    }
+  }
+
+  Future<void> _pluginUpdate() async {
+    await pluginsController.queryPluginHTTPList();
+    int count = 0;
+    for (var plugin in pluginsController.pluginList) {
+      if (pluginsController.pluginUpdateStatus(plugin) == 'updatable') {
+        count++;
+      }
+    }
+    if (count != 0) {
+      KazumiDialog.showToast(message: '检测到 $count 条规则可以更新');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const LoadingWidget();
+  }
+}
+
+class LoadingWidget extends StatelessWidget {
+  const LoadingWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(body: Container());
+  }
+}
