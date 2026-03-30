@@ -57,6 +57,14 @@
 - `scripts/package_windows_portable.ps1`
 - `.gitignore`
 
+### Publication blocker
+
+- Local repository initialization, commit, and release tag preparation are complete.
+- GitHub remote creation is currently blocked by the provided PAT permissions.
+- The GitHub API returned:
+  - `403 Resource not accessible by personal access token`
+- This means the token can authenticate but cannot create repositories for the account.
+
 ### App settings consistency + custom background
 
 - Unified `启动界面设置` and `关闭按钮行为` into the same selection-dialog pattern.
